@@ -8,6 +8,7 @@ import { authenticateRequest } from '@/lib/auth';
 import { successResponse, errorResponse, unauthorizedResponse } from '@/lib/response';
 import User from '@/models/User';
 import { translateStatusText, normalizeLang } from '@/services/notification-i18n';
+import { requestLang } from '@/lib/request-lang';
 import { translateFreeTextBatch } from '@/services/translate';
 
 export const dynamic = 'force-dynamic';
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
     // connectDB() -- it used to run before it and relied on Mongoose
     // buffering the query until the connection happened to come up.
     const viewer = await User.findById(auth.userId).select('language').lean() as any;
-    const lang = normalizeLang(viewer?.language);
+    const lang = requestLang(viewer?.language);
 
     const pharmacy = await Pharmacy.findOne({ userId: auth.userId });
     if (!pharmacy) return errorResponse('Pharmacy not found', 404);

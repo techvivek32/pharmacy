@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/localization/app_localizations.dart';
 import '../../services/api_service.dart';
+import '../../core/utils/reload_on_language_change.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -10,7 +11,12 @@ class OrdersScreen extends StatefulWidget {
   State<OrdersScreen> createState() => _OrdersScreenState();
 }
 
-class _OrdersScreenState extends State<OrdersScreen> {
+class _OrdersScreenState extends State<OrdersScreen> with ReloadOnLanguageChange {
+  /// Server-rendered text on this screen is fetched in the user's
+  /// language, so it has to be asked for again when that changes.
+  @override
+  void reloadForLanguageChange() => _loadOrders();
+
   bool _isLoading = true;
   List<dynamic> _orders = [];
   String? _error;

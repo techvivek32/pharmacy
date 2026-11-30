@@ -4,6 +4,7 @@ import '../../models/notification_model.dart';
 import '../../services/notification_service.dart';
 import '../../core/localization/app_localizations.dart';
 import '../home/screens/home_screen.dart';
+import '../../../core/utils/reload_on_language_change.dart';
 
 class NotificationsListScreen extends StatefulWidget {
   const NotificationsListScreen({super.key});
@@ -13,7 +14,12 @@ class NotificationsListScreen extends StatefulWidget {
       _NotificationsListScreenState();
 }
 
-class _NotificationsListScreenState extends State<NotificationsListScreen> {
+class _NotificationsListScreenState extends State<NotificationsListScreen> with ReloadOnLanguageChange {
+  /// Server-rendered text on this screen is fetched in the user's
+  /// language, so it has to be asked for again when that changes.
+  @override
+  void reloadForLanguageChange() => _load();
+
   bool _loading = true;
   List<AppNotification> _items = [];
 

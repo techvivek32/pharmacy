@@ -10,6 +10,7 @@ import '../../../services/push_notification_service.dart';
 import '../../orders/orders_screen.dart';
 import '../../profile/profile_screen.dart';
 import '../../requests/screens/prescription_requests_screen.dart';
+import '../../../core/utils/reload_on_language_change.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -93,7 +94,12 @@ class _DashboardTab extends StatefulWidget {
   State<_DashboardTab> createState() => _DashboardTabState();
 }
 
-class _DashboardTabState extends State<_DashboardTab> {
+class _DashboardTabState extends State<_DashboardTab> with ReloadOnLanguageChange {
+  /// Server-rendered text on this screen is fetched in the user's
+  /// language, so it has to be asked for again when that changes.
+  @override
+  void reloadForLanguageChange() => _fetchRecentOrders();
+
   List<Map<String, dynamic>> _recentOrders = [];
   double _todayRevenue = 0;
   bool _loadingOrders = false;

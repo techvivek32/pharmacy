@@ -4,6 +4,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../providers/order_provider.dart';
 import '../../../core/localization/app_localizations.dart';
+import '../../../core/utils/reload_on_language_change.dart';
 
 class OrderHistoryScreen extends StatefulWidget {
   const OrderHistoryScreen({super.key});
@@ -12,7 +13,12 @@ class OrderHistoryScreen extends StatefulWidget {
   State<OrderHistoryScreen> createState() => _OrderHistoryScreenState();
 }
 
-class _OrderHistoryScreenState extends State<OrderHistoryScreen> {
+class _OrderHistoryScreenState extends State<OrderHistoryScreen> with ReloadOnLanguageChange {
+  /// Server-rendered text on this screen is fetched in the user's
+  /// language, so it has to be asked for again when that changes.
+  @override
+  void reloadForLanguageChange() => _loadOrders();
+
   @override
   void initState() {
     super.initState();

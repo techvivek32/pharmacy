@@ -3,6 +3,7 @@ import connectDB from '@/lib/mongodb';
 import Notification from '@/models/Notification';
 import User from '@/models/User';
 import { translateNotification, normalizeLang } from '@/services/notification-i18n';
+import { requestLang } from '@/lib/request-lang';
 import { authenticateRequest } from '@/lib/auth';
 import { successResponse, errorResponse, unauthorizedResponse } from '@/lib/response';
 
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
     // previous one. Notifications saved before localization have no key and
     // are passed through untouched.
     const user = await User.findById(auth.userId).select('language').lean() as any;
-    const lang = normalizeLang(user?.language);
+    const lang = requestLang(user?.language);
     const notifications = stored.map((n: any) =>
       n.key ? { ...n, ...translateNotification(n.key, lang, n.params) } : n
     );

@@ -9,6 +9,7 @@ import User from '@/models/User';
 import Rider from '@/models/Rider';
 import { processTimedOutPrescriptions } from '@/services/reassignment';
 import { normalizeLang } from '@/services/notification-i18n';
+import { requestLang } from '@/lib/request-lang';
 import { translateFreeText } from '@/services/translate';
 import { successResponse, errorResponse } from '@/lib/response';
 import jwt from 'jsonwebtoken';
@@ -42,7 +43,7 @@ export async function GET(request: NextRequest) {
     // translated into the patient's language (no-op unless TRANSLATE_PROVIDER
     // is set). Results are cached, so a repeated reason costs one call.
     const viewer = await User.findById(userId).select('language').lean() as any;
-    const lang = normalizeLang(viewer?.language);
+    const lang = requestLang(viewer?.language);
 
     // Fetch confirmed orders
     const orders = await Order.find({ patientId: patient._id })
