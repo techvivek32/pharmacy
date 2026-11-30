@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/constants/app_constants.dart';
+import 'api_service.dart';
 
 class MediaService {
   static Future<MediaUploadResult> uploadImage(File imageFile, {String folder = 'mediexpress/images'}) async {
@@ -56,6 +57,10 @@ class MediaService {
         'POST',
         Uri.parse('${AppConstants.baseUrl}/upload/media'),
       );
+      // Multipart requests are built with http directly, so they skip
+      // ApiService._getHeaders -- the language has to be set here too or
+      // the server answers in English.
+      request.headers['X-App-Language'] = await ApiService.languageCode();
 
       request.headers['Authorization'] = 'Bearer $token';
       request.fields['type'] = type;

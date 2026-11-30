@@ -13,9 +13,23 @@ class ApiService {
     return prefs.getString(AppConstants.tokenKey);
   }
 
+  /// The language the user picked, as LanguageProvider stores it. Sent with
+  /// every request so the server can return its `message` text in that
+  /// language instead of always in English -- the apps print that field
+  /// straight into SnackBars.
+  static Future<String> languageCode() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getString('language_code') ?? 'en';
+    } catch (_) {
+      return 'en';
+    }
+  }
+
   static Future<Map<String, String>> _getHeaders({bool includeAuth = true}) async {
     final headers = {
       'Content-Type': 'application/json',
+      'X-App-Language': await languageCode(),
     };
 
     if (includeAuth) {

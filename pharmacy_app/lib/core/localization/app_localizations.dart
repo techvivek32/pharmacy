@@ -284,6 +284,7 @@ class AppLocalizations {
       'expired': 'Expired',
       'pending': 'Pending',
       'paid': 'Paid',
+      'failed': 'Failed',
       // Notifications
       'notifications': 'Notifications',
       'no_notifications_yet': 'No notifications yet',
@@ -568,6 +569,7 @@ class AppLocalizations {
       'expired': 'Expirée',
       'pending': 'En attente',
       'paid': 'Payé',
+      'failed': 'Échoué',
       // Notifications
       'notifications': 'Notifications',
       'no_notifications_yet': 'Aucune notification pour le moment',
@@ -852,6 +854,7 @@ class AppLocalizations {
       'expired': 'منتهية الصلاحية',
       'pending': 'قيد الانتظار',
       'paid': 'مدفوع',
+      'failed': 'فشل',
       // Notifications
       'notifications': 'الإشعارات',
       'no_notifications_yet': 'لا توجد إشعارات بعد',

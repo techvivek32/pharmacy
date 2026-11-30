@@ -113,6 +113,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
         'POST',
         Uri.parse('${AppConstants.baseUrl}/upload/media'),
       );
+      // Multipart requests are built with http directly, so they skip
+      // ApiService._getHeaders -- the language has to be set here too or
+      // the server answers in English.
+      request.headers['X-App-Language'] = await ApiService.languageCode();
       request.fields['type'] = 'image';
       request.fields['folder'] = folder;
       request.files.add(await http.MultipartFile.fromPath(

@@ -10,6 +10,7 @@ import '../../../core/widgets/input_field.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../services/profile_service.dart';
+import '../../../services/api_service.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/localization/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -91,6 +92,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         'POST',
         Uri.parse('${AppConstants.baseUrl}/upload/profile-image'),
       );
+      // Multipart requests are built with http directly, so they skip
+      // ApiService._getHeaders -- the language has to be set here too or
+      // the server answers in English.
+      request.headers['X-App-Language'] = await ApiService.languageCode();
 
       request.headers['Authorization'] = 'Bearer $token';
       

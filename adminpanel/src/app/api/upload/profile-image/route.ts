@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth';
 import { uploadToCloudinary } from '@/lib/cloudinary';
+import { errorResponse, unauthorizedResponse } from '@/lib/response';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,13 +12,13 @@ export async function POST(request: NextRequest) {
     const token = request.headers.get('authorization')?.replace('Bearer ', '');
     if (!token) {
       console.log('❌ No authorization token provided');
-      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+      return unauthorizedResponse();
     }
 
     const decoded = verifyToken(token);
     if (!decoded) {
       console.log('❌ Invalid token provided');
-      return NextResponse.json({ success: false, message: 'Invalid token' }, { status: 401 });
+      return errorResponse('Invalid token', 401);
     }
 
     console.log('✅ Token verified for user:', decoded.userId);
@@ -27,7 +28,7 @@ export async function POST(request: NextRequest) {
     
     if (!file) {
       console.log('❌ No image file provided');
-      return NextResponse.json({ success: false, message: 'No image provided' }, { status: 400 });
+      return errorResponse('No image provided');
     }
 
     console.log('📁 File received:', {
@@ -58,10 +59,7 @@ export async function POST(request: NextRequest) {
     const maxSize = 5 * 1024 * 1024; // 5MB
     if (file.size > maxSize) {
       console.log('❌ File too large:', file.size);
-      return NextResponse.json({ 
-        success: false, 
-        message: 'File too large. Maximum size is 5MB.' 
-      }, { status: 400 });
+            return errorResponse('File too large. Maximum size is 5MB.');
     }
 
     // Convert file to buffer

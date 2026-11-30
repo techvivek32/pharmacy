@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken } from '@/lib/auth';
 import { uploadToCloudinary } from '@/lib/cloudinary';
+import { successResponse, errorResponse, unauthorizedResponse } from '@/lib/response';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,11 +18,11 @@ export async function POST(request: NextRequest) {
     // Allow unauthenticated uploads only for registration documents
     const isRegistrationUpload = folder === 'rider-licenses' || folder === 'registration';
     if (!isAuthenticated && !isRegistrationUpload) {
-      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+      return unauthorizedResponse();
     }
     
     if (!file) {
-      return NextResponse.json({ success: false, message: 'No file provided' }, { status: 400 });
+      return errorResponse('No file provided');
     }
 
     // Validate file type and size based on type
@@ -79,24 +80,20 @@ export async function POST(request: NextRequest) {
 
     const result = await uploadToCloudinary(buffer, uploadOptions);
 
-    return NextResponse.json({
-      success: true,
-      data: { 
+        return successResponse(
+      {
         url: result.secure_url,
         publicId: result.public_id,
         resourceType: result.resource_type,
         format: result.format,
         width: result.width,
         height: result.height,
-        bytes: result.bytes
+        bytes: result.bytes,
       },
-      message: `${type === 'video' ? 'Video' : 'Image'} uploaded successfully`,
-    });
+      type === 'video' ? 'Video uploaded successfully' : 'Image uploaded successfully'
+    );
   } catch (error: any) {
     console.error('Upload error:', error);
-    return NextResponse.json(
-      { success: false, message: 'Failed to upload file' },
-      { status: 500 }
-    );
+    return errorResponse('Failed to upload file', 500);
   }
 }

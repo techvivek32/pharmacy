@@ -12,6 +12,7 @@ import '../../../core/widgets/input_field.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../providers/auth_provider.dart';
 import '../../../services/profile_service.dart';
+import '../../../services/api_service.dart';
 import '../../../core/constants/app_constants.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -60,6 +61,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     final request = http.MultipartRequest('POST', Uri.parse('${AppConstants.baseUrl}/upload/profile-image'));
     request.headers['Authorization'] = 'Bearer $token';
+    // See the note in ApiService: multipart calls bypass _getHeaders.
+    request.headers['X-App-Language'] = await ApiService.languageCode();
     request.files.add(await http.MultipartFile.fromPath('image', imageFile.path, contentType: MediaType('image', subtype)));
 
     final response = await request.send().timeout(const Duration(seconds: 30));
