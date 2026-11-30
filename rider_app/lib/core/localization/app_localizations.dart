@@ -16,7 +16,6 @@ class AppLocalizations {
       'licence_upload_failed': 'The licence photo could not be uploaded. Please try again.',
       'permit_number': 'Permit / Legal Document Number',
       'upload_permit_image': 'Upload Permit or Legal Document',
-      'open_in_google_maps': 'Navigate with Google Maps',
       // Auth
       'login': 'Login',
       'register': 'Register',
@@ -267,7 +266,6 @@ class AppLocalizations {
       'licence_upload_failed': 'La photo du permis n’a pas pu être envoyée. Veuillez réessayer.',
       'permit_number': 'Numéro du permis / document légal',
       'upload_permit_image': 'Téléverser le permis ou document légal',
-      'open_in_google_maps': 'Naviguer avec Google Maps',
       // Auth
       'login': 'Connexion',
       'register': 'S\'inscrire',
@@ -518,7 +516,6 @@ class AppLocalizations {
       'licence_upload_failed': 'تعذر رفع صورة الرخصة. يرجى المحاولة مرة أخرى.',
       'permit_number': 'رقم التصريح / الوثيقة القانونية',
       'upload_permit_image': 'تحميل التصريح أو الوثيقة القانونية',
-      'open_in_google_maps': 'التنقل عبر خرائط جوجل',
       // Auth
       'login': 'تسجيل الدخول',
       'register': 'تسجيل',
