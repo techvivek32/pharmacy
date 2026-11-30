@@ -43,10 +43,17 @@ export async function POST(request: NextRequest) {
       return errorResponse('Invalid or expired OTP');
     }
 
-    // Get rider approval status
+    // Get rider approval status. A user with no rider profile is a broken
+    // half-registration, not a pending one -- reporting "pending" left riders
+    // waiting on an approval no admin could see, because the approval list
+    // reads the rider collection. Saying there is no account sends them back
+    // to registration, which now clears the dead row and registers them.
     const rider = await Rider.findOne({ userId: user._id });
-    const approvalStatus = rider?.approvalStatus ?? 'pending';
-    const adminNote = rider?.adminNote ?? '';
+    if (!rider) {
+      return errorResponse('No rider account found with this phone number', 404);
+    }
+    const approvalStatus = rider.approvalStatus;
+    const adminNote = rider.adminNote ?? '';
 
     const token = generateToken({ userId: user._id.toString(), role: user.role });
 

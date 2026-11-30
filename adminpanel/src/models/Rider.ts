@@ -44,9 +44,14 @@ const RiderSchema = new Schema<IRider>(
       type: String,
       default: '',
     },
+    // Optional, like licenseImageUrl and the permit fields below. The
+    // registration form stopped requiring it for App Review 5.1.1 but this
+    // stayed `required`, so a rider who left it blank sent an empty string
+    // and Rider.create() threw -- after the user row had already been
+    // written. Approval is gated by the admin reviewing the documents.
     licenseNumber: {
       type: String,
-      required: true,
+      default: '',
     },
     licenseImageUrl: {
       type: String,

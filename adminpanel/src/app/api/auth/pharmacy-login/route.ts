@@ -42,10 +42,15 @@ export async function POST(request: NextRequest) {
       return errorResponse('Invalid or expired OTP');
     }
 
-    // Get pharmacy approval status
+    // Get pharmacy approval status. Same reasoning as rider-login: no
+    // profile means a half-written registration, not a pending approval, and
+    // reporting it as pending hides an account no admin can ever action.
     const pharmacy = await Pharmacy.findOne({ userId: user._id });
-    const approvalStatus = pharmacy?.approvalStatus ?? 'pending';
-    const adminNote = pharmacy?.adminNote ?? '';
+    if (!pharmacy) {
+      return errorResponse('No pharmacy account found with this phone number', 404);
+    }
+    const approvalStatus = pharmacy.approvalStatus;
+    const adminNote = pharmacy.adminNote ?? '';
 
     const token = generateToken({ userId: user._id.toString(), role: user.role });
 
