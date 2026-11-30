@@ -24,6 +24,19 @@ export async function POST(request: NextRequest) {
       return errorResponse('All fields are required');
     }
 
+    // A rider must hand over their driving licence: the number and a photo
+    // of it. Enforced here as well as in the app so an older build, or a
+    // request made outside it, cannot create an undocumented rider. It runs
+    // before anything is written, so a rejected signup leaves nothing behind.
+    if (role === 'rider') {
+      if (!String(roleData.licenseNumber || '').trim()) {
+        return errorResponse('Driving licence number is required');
+      }
+      if (!String(roleData.licenseImageUrl || '').trim()) {
+        return errorResponse('A photo of the driving licence is required');
+      }
+    }
+
     // Check phone uniqueness within the same role only
     const existingPhone = await User.findOne({ phone, role });
     if (existingPhone) {

@@ -11,6 +11,9 @@ class AppLocalizations {
 
   static const Map<String, Map<String, String>> _localizedValues = {
     'en': {
+      'licence_required': 'Licence number is required',
+      'licence_image_required': 'A photo of your driving licence is required',
+      'licence_upload_failed': 'The licence photo could not be uploaded. Please try again.',
       'permit_number': 'Permit / Legal Document Number',
       'upload_permit_image': 'Upload Permit or Legal Document',
       'open_in_google_maps': 'Navigate with Google Maps',
@@ -259,6 +262,9 @@ class AppLocalizations {
       'privacy_s6_body': 'If you have any questions about this Privacy Policy, please contact us at support@ordogo.com.',
     },
     'fr': {
+      'licence_required': 'Le numéro de permis est obligatoire',
+      'licence_image_required': 'Une photo de votre permis de conduire est obligatoire',
+      'licence_upload_failed': 'La photo du permis n’a pas pu être envoyée. Veuillez réessayer.',
       'permit_number': 'Numéro du permis / document légal',
       'upload_permit_image': 'Téléverser le permis ou document légal',
       'open_in_google_maps': 'Naviguer avec Google Maps',
@@ -507,6 +513,9 @@ class AppLocalizations {
       'privacy_s6_body': 'Si vous avez des questions concernant cette politique de confidentialité, veuillez nous contacter à support@ordogo.com.',
     },
     'ar': {
+      'licence_required': 'رقم رخصة القيادة مطلوب',
+      'licence_image_required': 'صورة رخصة القيادة مطلوبة',
+      'licence_upload_failed': 'تعذر رفع صورة الرخصة. يرجى المحاولة مرة أخرى.',
       'permit_number': 'رقم التصريح / الوثيقة القانونية',
       'upload_permit_image': 'تحميل التصريح أو الوثيقة القانونية',
       'open_in_google_maps': 'التنقل عبر خرائط جوجل',

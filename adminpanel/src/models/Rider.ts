@@ -44,11 +44,12 @@ const RiderSchema = new Schema<IRider>(
       type: String,
       default: '',
     },
-    // Optional, like licenseImageUrl and the permit fields below. The
-    // registration form stopped requiring it for App Review 5.1.1 but this
-    // stayed `required`, so a rider who left it blank sent an empty string
-    // and Rider.create() threw -- after the user row had already been
-    // written. Approval is gated by the admin reviewing the documents.
+    // Registration requires both the licence number and its photo, but that
+    // is enforced in the register route, NOT with `required: true` here.
+    // accept-delivery, cancel-delivery and update-status all call
+    // rider.save(), which revalidates the whole document: marking these
+    // required would stop every rider already signed up without them from
+    // going online or taking a delivery.
     licenseNumber: {
       type: String,
       default: '',

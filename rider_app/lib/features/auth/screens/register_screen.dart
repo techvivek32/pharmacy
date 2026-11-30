@@ -33,6 +33,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String _vehicleType = 'bike';
   File? _licenseImage;
+  /// The licence photo is mandatory but sits outside the Form, so its error
+  /// state is tracked here and cleared as soon as a photo is chosen.
+  bool _licenceImageMissing = false;
   // Second legal document authorising the rider to carry deliveries.
   File? _permitImage;
   bool _isLoading = false;
@@ -129,12 +132,33 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _register() async {
     final l10n = AppLocalizations.of(context)!;
-    if (!_formKey.currentState!.validate()) return;
+    // Check the form and the licence photo together, so a rider missing both
+    // sees both errors at once rather than one after the other.
+    final formOk = _formKey.currentState!.validate();
+    final photoMissing = _licenseImage == null;
+    setState(() => _licenceImageMissing = photoMissing);
+    if (!formOk || photoMissing) return;
 
     setState(() => _isLoading = true);
 
     try {
-      // Send OTP first
+      // Upload the documents before the OTP goes out. The licence photo is
+      // required, so a failed upload has to stop the registration -- sending
+      // the SMS first would bill a code the rider could not use.
+      final licenseImageUrl = await _uploadImage(_licenseImage, 'rider-licenses');
+      if (!mounted) return;
+      if (licenseImageUrl == null || licenseImageUrl.isEmpty) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(l10n.translate('licence_upload_failed')),
+            backgroundColor: AppTheme.error,
+          ),
+        );
+        return;
+      }
+      final permitImageUrl = await _uploadImage(_permitImage, 'rider-permits');
+
       final otpRes = await ApiService.post(
         '/auth/send-otp',
         {'phone': _completePhone.trim(), 'role': 'rider'},
@@ -150,10 +174,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         setState(() => _isLoading = false);
         return;
       }
-
-      // Upload licence image
-      final licenseImageUrl = await _uploadImage(_licenseImage, 'rider-licenses');
-      final permitImageUrl = await _uploadImage(_permitImage, 'rider-permits');
 
       setState(() => _isLoading = false);
 
@@ -171,7 +191,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               'vehicleType': _vehicleType,
               'vehicleNumber': '',
               'licenseNumber': _licenseController.text.trim(),
-              'licenseImageUrl': licenseImageUrl ?? '',
+              'licenseImageUrl': licenseImageUrl,
               'permitNumber': _permitController.text.trim(),
               'permitImageUrl': permitImageUrl ?? '',
             },
@@ -313,10 +333,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const SizedBox(height: AppTheme.spacing12),
               InputField(
                 controller: _licenseController,
-                label:
-                    '${l10n.translate('licence_number')} (${l10n.translate('optional')})',
+                label: l10n.translate('licence_number'),
                 hint: l10n.translate('enter_licence'),
                 prefixIcon: const Icon(Icons.badge),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? l10n.translate('licence_required')
+                    : null,
               ),
               const SizedBox(height: AppTheme.spacing12),
 
@@ -341,8 +363,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
               _buildUploadCard(
                 image: _licenseImage,
                 label: l10n.translate('upload_licence_image'),
-                onTap: () => _pickImage((f) => _licenseImage = f),
+                onTap: () => _pickImage((f) {
+                  _licenseImage = f;
+                  _licenceImageMissing = false;
+                }),
               ),
+              if (_licenceImageMissing)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, left: 12),
+                  child: Text(
+                    l10n.translate('licence_image_required'),
+                    style: const TextStyle(color: AppTheme.error, fontSize: 12),
+                  ),
+                ),
               const SizedBox(height: AppTheme.spacing16),
 
               // Second legal document: the permit allowing the rider to
