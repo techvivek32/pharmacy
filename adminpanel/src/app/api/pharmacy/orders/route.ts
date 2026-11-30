@@ -17,12 +17,15 @@ export async function GET(request: NextRequest) {
     const auth = await authenticateRequest(request);
     if (!auth || auth.role !== 'pharmacy') return unauthorizedResponse();
 
+    await connectDB();
+
     // These rows carry backend-authored status text, so it has to be rendered
     // in the viewing pharmacy's language rather than always in English.
+    // authenticateRequest only verifies the JWT, so this has to come after
+    // connectDB() -- it used to run before it and relied on Mongoose
+    // buffering the query until the connection happened to come up.
     const viewer = await User.findById(auth.userId).select('language').lean() as any;
     const lang = normalizeLang(viewer?.language);
-
-    await connectDB();
 
     const pharmacy = await Pharmacy.findOne({ userId: auth.userId });
     if (!pharmacy) return errorResponse('Pharmacy not found', 404);

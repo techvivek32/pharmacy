@@ -78,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         items: [
           BottomNavigationBarItem(icon: const Icon(Icons.dashboard_outlined), activeIcon: const Icon(Icons.dashboard), label: l10n.translate('dashboard')),
           BottomNavigationBarItem(icon: const Icon(Icons.receipt_long_outlined), activeIcon: const Icon(Icons.receipt_long), label: l10n.translate('requests')),
-          BottomNavigationBarItem(icon: const Icon(Icons.history_outlined), activeIcon: const Icon(Icons.history), label: l10n.translate('orders')),
+          BottomNavigationBarItem(icon: const Icon(Icons.history_outlined), activeIcon: const Icon(Icons.history), label: l10n.translate('history')),
           BottomNavigationBarItem(icon: const Icon(Icons.person_outline), activeIcon: const Icon(Icons.person), label: l10n.translate('profile')),
         ],
       ),
@@ -297,7 +297,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                         Expanded(
                             child: _actionTile(
                           Icons.history,
-                          l10n.translate('orders'),
+                          l10n.translate('history'),
                           AppTheme.info,
                           badge: confirmed > 0 ? '$confirmed' : null,
                           onTap: () {

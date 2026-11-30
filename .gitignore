@@ -106,3 +106,4 @@ firebase-debug.log
 .project
 .settings/
 .classpath
+apk-release/
